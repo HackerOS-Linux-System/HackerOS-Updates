@@ -17,6 +17,17 @@ LOG=/var/log/hackeros-remove-live-user.log
 
 log() { echo "[remove-live-user] $*" | tee -a "$LOG" 2>/dev/null; }
 
+# ZABEZPIECZENIE: skrypt ma dzialac WYLACZNIE w chroocie docelowego systemu.
+# Gdyby (np. przez bledna konfiguracje shellprocess albo "dontChroot: true")
+# poszedl na dzialajacym systemie live, usunalby konto "user" razem z jego
+# zalogowana sesja i sudoers - czyli zabilby samo srodowisko instalatora.
+# W chroocie "/" i "/proc/1/root" to dwa rozne katalogi; poza chrootem -
+# ten sam.
+if [ "$(stat -Lc '%d:%i' / 2>/dev/null)" = "$(stat -Lc '%d:%i' /proc/1/root/ 2>/dev/null)" ]; then
+    log "BLAD: skrypt uruchomiony poza chrootem (system live?) - przerywam, nic nie zmieniam"
+    exit 0
+fi
+
 # Inne zwykle konto niz live?
 OTHER_USERS="$(awk -F: -v live="$LIVE_USER" '$3>=1000 && $3<65534 && $1!=live {print $1}' /etc/passwd)"
 
@@ -66,7 +77,14 @@ if [ -z "$OTHER_USERS" ]; then
     exit 0
 fi
 
-pkill -u "$LIVE_USER" >/dev/null 2>&1 || true
+# UWAGA: NIE wolno tu wolac "pkill -u $LIVE_USER" / "killall -u ...".
+# Calamares montuje w chroocie /proc hosta, wiec pkill widzi procesy
+# DZIALAJACEGO systemu live (sesja KDE, a w niej sam instalator Calamares,
+# wszystko jako "user") i zabija je - instalacja urywala sie w polowie
+# (przed instalacja bootloadera), SDDM wracal do ekranu logowania, a po
+# restarcie komputer startowal znowu jako live. W chroocie nie ma zadnych
+# wlasnych procesow tego konta, wiec nie ma czego zabijac; "userdel -f"
+# wystarczy.
 if userdel -rf "$LIVE_USER" >>"$LOG" 2>&1; then
     log "usunieto konto live '$LIVE_USER' (pozostali: $(echo $OTHER_USERS))"
 else
