@@ -9,7 +9,7 @@
 
 : authenticate_sudo def
     ::yellow Authenticating sudo credentials...
-    ^> -v
+    ^> true
 
     ? err
         ::red Sudo authentication failed. Exiting.
@@ -256,6 +256,10 @@ done
 
     ;; read -n 1 i zapis do pliku tmp bez echo
     > bash -c "read -n 1 choice && printf '%s' \"$choice\" > /tmp/hl_menu_choice.tmp && echo"
+    ? err
+        ~> Brak wejscia - koniec.
+        > exit 0
+    done
 
     ;; Opcja e -- exit
     > grep -qi "^e$" /tmp/hl_menu_choice.tmp
