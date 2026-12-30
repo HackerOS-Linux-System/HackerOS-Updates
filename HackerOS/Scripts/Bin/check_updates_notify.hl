@@ -1,13 +1,13 @@
-;;  _   _            _              ___  ____
-;; | | | | __ _  ___| | _____ _ __ / _ \/ ___|
-;; | |_| |/ _` |/ __| |/ / _ \ '__| | | \___ \
-;; |  _  | (_| | (__|   <  __/ |  | |_| |___) |
-;; |_| |_|\__,_|\___|_|\_\___|_|   \___/|____/              _
-;; | | | |_ __   __| | __ _| |_ ___   / ___| |__   ___  ___| | __
-;; | | | | '_ \ / _` |/ _` | __/ _ \ | |   | '_ \ / _ \/ __| |/ /
-;; | |_| | |_) | (_| | (_| | ||  __/ | |___| | | |  __/ (__|   <
-;;  \___/| .__/ \__,_|\__,_|\__\___|  \____|_| |_|\___|\___|_|\_\
-;;       |_|
+\\ _   _            _              ___  ____
+\\ | | | | __ _  ___| | _____ _ __ / _ \/ ___|
+\\ | |_| |/ _` |/ __| |/ / _ \ '__| | | \___ \
+\\ |  _  | (_| | (__|   <  __/ |  | |_| |___) |
+\\ |_| |_|\__,_|\___|_|\_\___|_|   \___/|____/              _
+\\ | | | |_ __   __| | __ _| |_ ___   / ___| |__   ___  ___| | __
+\\ | | | | '_ \ / _` |/ _` | __/ _ \ | |   | '_ \ / _ \/ __| |/ /
+\\ | |_| | |_) | (_| | (_| | ||  __/ | |___| | | |  __/ (__|   <
+\\ \___/| .__/ \__,_|\__,_|\__\___|  \____|_| |_|\___|\___|_|\_\
+\\ |_|
 
 // apt
 
@@ -21,9 +21,9 @@
 % FW_TMP       = /tmp/hl_fw_updates.tmp
 % TOTAL_TMP    = /tmp/hl_total_updates.tmp
 
-;; =============================================
-;; FUNKCJE
-;; =============================================
+\\ =============================================
+\\ FUNKCJE
+\\ =============================================
 
 : log_msg def
     > bash -c "echo \"$(date --iso-8601=seconds) - @log_text\" >> @LOG_TMP 2>/dev/null || true"
@@ -82,7 +82,7 @@ done
 done
 
 : find_user_session def
-    ;; Znajdz UID zalogowanego uzytkownika graficznego
+    \\ Znajdz UID zalogowanego uzytkownika graficznego
     > bash -c "loginctl list-sessions --no-legend 2>/dev/null | awk '{print \$1}' | while read SID; do ACTIVE=\$(loginctl show-session \$SID -p Active --value 2>/dev/null); [ \"\$ACTIVE\" = 'yes' ] && loginctl show-session \$SID -p Name --value 2>/dev/null && break; done | head -1 > /tmp/hl_session_user.tmp"
 
     > test -s /tmp/hl_session_user.tmp
@@ -95,7 +95,7 @@ done
     > cat /tmp/hl_zenity_text.tmp > /dev/null 2>&1
     > cat /tmp/hl_session_user.tmp > /dev/null 2>&1
 
-    ;; Uruchom zenity w kontekscie uzytkownika
+    \\ Uruchom zenity w kontekscie uzytkownika
     > bash -c "export DISPLAY=${DISPLAY:-:0}; UID_VAL=$(id -u ${USER:-hacker} 2>/dev/null || echo 1000); export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$UID_VAL/bus; MSG=$(cat /tmp/hl_zenity_text.tmp 2>/dev/null || echo 'Dostepne aktualizacje'); zenity --list --radiolist --title='Aktualizacje systemu' --text=\"$MSG\" --column='' --column='Akcja' TRUE 'Zamknij' FALSE 'Zaktualizuj teraz' FALSE 'Nie pokazuj wiecej' --width=520 --height=300 > @CHOICE_TMP 2>/dev/null || true"
 done
 
@@ -108,7 +108,7 @@ done
         > exit 0
     done
 
-    ;; Sprawdz Zamknij
+    \\ Sprawdz Zamknij
     > grep -qi "Zamknij" @CHOICE_TMP
     ? ok
         % log_text = Akcja: Zamknij
@@ -117,7 +117,7 @@ done
         > exit 0
     done
 
-    ;; Sprawdz Zaktualizuj
+    \\ Sprawdz Zaktualizuj
     > grep -qi "Zaktualizuj" @CHOICE_TMP
     ? ok
         % log_text = Akcja: Zaktualizuj teraz
@@ -139,7 +139,7 @@ done
         > exit 0
     done
 
-    ;; Sprawdz Nie pokazuj wiecej
+    \\ Sprawdz Nie pokazuj wiecej
     > grep -qi "Nie pokazuj" @CHOICE_TMP
     ? ok
         % log_text = Akcja: Nie pokazuj wiecej -- usuwam autostart
@@ -167,14 +167,14 @@ done
     > rm -f /tmp/hl_zenity_text.tmp /tmp/hl_session_user.tmp
 done
 
-;; =============================================
-;; MAIN
-;; =============================================
+\\ =============================================
+\\ MAIN
+\\ =============================================
 
 % log_text = === START check-updates-notify.hl ===
 -- log_msg
 
-;; Zlicz aktualizacje
+\\ Zlicz aktualizacje
 % log_text = Sprawdzanie dostepnych aktualizacji...
 -- log_msg
 
@@ -184,10 +184,10 @@ done
 -- count_firmware
 -- sum_updates
 
-;; Wczytaj total
+\\ Wczytaj total
 > cat @TOTAL_TMP
 
-;; Sprawdz czy sa jakies aktualizacje
+\\ Sprawdz czy sa jakies aktualizacje
 > bash -c "TOTAL=\$(cat @TOTAL_TMP 2>/dev/null || echo 0); [ \$TOTAL -gt 0 ] && exit 0 || exit 1"
 
 ? err
@@ -198,7 +198,7 @@ done
 done
 
 ? ok
-    ;; Sa aktualizacje -- pokaz dialog
+    \\ Sa aktualizacje -- pokaz dialog
     > cat @TOTAL_TMP > /tmp/hl_has_updates.tmp
 
     % log_text = Znaleziono aktualizacje -- wyswietlam dialog
@@ -206,21 +206,21 @@ done
 
     ::which zenity
     ? ok
-        ;; Zbuduj tekst dla zenity
+        \\ Zbuduj tekst dla zenity
         -- build_zenity_text
 
-        ;; Znajdz sesje uzytkownika
+        \\ Znajdz sesje uzytkownika
         -- find_user_session
 
-        ;; Wyswietl dialog
+        \\ Wyswietl dialog
         -- show_zenity_dialog
 
-        ;; Obsluz wybor uzytkownika
+        \\ Obsluz wybor uzytkownika
         -- handle_choice
     done
 
     ? err
-        ;; Brak zenity -- fallback tekstowy w logu
+        \\ Brak zenity -- fallback tekstowy w logu
         % log_text = Zenity niedostepne -- fallback (brak GUI)
         -- log_msg
 
