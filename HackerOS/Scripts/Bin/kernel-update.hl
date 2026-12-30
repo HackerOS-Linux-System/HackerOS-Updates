@@ -1,20 +1,19 @@
 #!/usr/bin/hl
-/// kernel-update.hl — aktualizacja jądra HackerOS (gen 2)
-///
-/// 1. Sprawdza, czy aktualnie działające jądro to jądro HackerOS (jeśli nie —
-///    błąd i koniec, nic nie ruszamy).
-/// 2. Rozpoznaje wariant zainstalowanego jądra: classic / gaming / cybersecurity
-///    — na podstawie tego, który pakiet hackeros-kernel* jest zainstalowany.
-/// 3. Sprawdza najnowsze wydanie w github.com/HackerOS-Linux-System/HackerOS-Kernel.
-/// 4. Jeśli jest nowsza wersja: pobiera .deb (jądro + headers) dla WYKRYTEGO
-///    wariantu, z obsługą retry + wznawiania pobierania, weryfikuje pobrane
-///    pliki, po czym podmienia jądro atomowo pojedynczą transakcją apt
-///    (apt install ./stare-i-nowe.deb naraz — bez ręcznego apt remove + apt
-///    install w dwóch krokach, więc nie ma okna bez zainstalowanego jądra).
-///
-/// Użycie: hl run kernel-update.hl
+\\\ kernel-update.hl — aktualizacja jądra HackerOS (gen 2)
 
-using <gen 2>
+\\\ 1. Sprawdza, czy aktualnie działające jądro to jądro HackerOS (jeśli nie —
+\\\ błąd i koniec, nic nie ruszamy).
+\\\ 2. Rozpoznaje wariant zainstalowanego jądra: classic / gaming / cybersecurity
+\\\ — na podstawie tego, który pakiet hackeros-kernel* jest zainstalowany.
+\\\ 3. Sprawdza najnowsze wydanie w github.com/HackerOS-Linux-System/HackerOS-Kernel.
+\\\ 4. Jeśli jest nowsza wersja: pobiera .deb (jądro + headers) dla WYKRYTEGO
+\\\ wariantu, z obsługą retry + wznawiania pobierania, weryfikuje pobrane
+\\\ pliki, po czym podmienia jądro atomowo pojedynczą transakcją apt
+\\\ (apt install ./stare-i-nowe.deb naraz — bez ręcznego apt remove + apt
+\\\ install w dwóch krokach, więc nie ma okna bez zainstalowanego jądra).
+
+\\\ Użycie: hl run kernel-update.hl
+
 
 // apt
 // dpkg
@@ -29,16 +28,16 @@ using <gen 2>
 ::hr 52
 ::nl
 
-;; ════════════════════════════════════════════════════════════════════════════
-;; 1. Czy to w ogóle jądro HackerOS?
-;; ════════════════════════════════════════════════════════════════════════════
+\\ ════════════════════════════════════════════════════════════════════════════
+\\ 1. Czy to w ogóle jądro HackerOS?
+\\ ════════════════════════════════════════════════════════════════════════════
 ~> [1/6] Sprawdzanie zainstalowanego jądra...
 
 > uname -r |> @running_kernel
 ~> Uruchomione jądro (uname -r): @running_kernel
 
-;; Rozpoznanie po zainstalowanym pakiecie dpkg, nie po samym `uname -r` —
-;; nazwa pakietu jest wiarygodniejsza niż parsowanie stringa wersji jądra.
+\\ Rozpoznanie po zainstalowanym pakiecie dpkg, nie po samym `uname -r` —
+\\ nazwa pakietu jest wiarygodniejsza niż parsowanie stringa wersji jądra.
 >> bash -c "dpkg -l 2>/dev/null | awk '{print \$2}' | grep -E '^hackeros-kernel(-gaming|-cybersecurity)?\$' | head -n1" |> @kernel_pkg
 
 > test "@kernel_pkg" = ""
@@ -50,7 +49,7 @@ done
 
 ::green Wykryto pakiet: @kernel_pkg
 
-;; Wariant jądra na podstawie nazwy pakietu.
+\\ Wariant jądra na podstawie nazwy pakietu.
 % kernel_variant = classic
 % asset_suffix   =
 
@@ -68,13 +67,13 @@ done
 
 ::green Wariant: @kernel_variant
 
-;; Aktualnie zainstalowana wersja pakietu jądra (z dpkg, nie z GitHuba).
+\\ Aktualnie zainstalowana wersja pakietu jądra (z dpkg, nie z GitHuba).
 >> bash -c "dpkg-query -W -f='\${Version}' '@kernel_pkg' 2>/dev/null" |> @installed_version
 ~> Zainstalowana wersja pakietu: @installed_version
 
-;; ════════════════════════════════════════════════════════════════════════════
-;; 2. Najnowsze wydanie HackerOS-Kernel na GitHubie
-;; ════════════════════════════════════════════════════════════════════════════
+\\ ════════════════════════════════════════════════════════════════════════════
+\\ 2. Najnowsze wydanie HackerOS-Kernel na GitHubie
+\\ ════════════════════════════════════════════════════════════════════════════
 ~> [2/6] Sprawdzanie najnowszej wersji na GitHubie...
 
 ^>> mkdir -p @work_dir
@@ -85,7 +84,7 @@ done
     > exit 1
 done
 
-;; Najnowszy tag_name (pierwszy w liście — GitHub zwraca od najnowszego).
+\\ Najnowszy tag_name (pierwszy w liście — GitHub zwraca od najnowszego).
 >> bash -c "grep -m1 -o '\"tag_name\"[[:space:]]*:[[:space:]]*\"[^\"]*\"' @work_dir/releases.json | sed -E 's/.*\"([^\"]*)\"\$/\\1/'" |> @latest_tag
 
 > test "@latest_tag" = ""
@@ -97,9 +96,9 @@ done
 
 ::green Najnowsze wydanie HackerOS-Kernel: @latest_tag
 
-;; Znajdź w tym wydaniu nazwy assetów pasujące do naszego wariantu, żeby
-;; wyciągnąć DOKŁADNĄ wersję jądra Linux wpisaną w nazwę pliku — nigdy nie
-;; zgadujemy jej na sztywno.
+\\ Znajdź w tym wydaniu nazwy assetów pasujące do naszego wariantu, żeby
+\\ wyciągnąć DOKŁADNĄ wersję jądra Linux wpisaną w nazwę pliku — nigdy nie
+\\ zgadujemy jej na sztywno.
 >> bash -c "
     grep -o '\"name\"[[:space:]]*:[[:space:]]*\"hackeros-kernel@{asset_suffix}_[0-9][^\"]*\\.deb\"' @work_dir/releases.json \
         | sed -E 's/.*\"(hackeros-kernel[^\"]*)\"\$/\\1/' | head -n1
@@ -119,13 +118,13 @@ done
 
 ::green Znaleziono pakiety: @asset_kernel_name , @asset_headers_name
 
-;; ════════════════════════════════════════════════════════════════════════════
-;; 3. Czy jest nowsza wersja niz zainstalowana?
-;; ════════════════════════════════════════════════════════════════════════════
+\\ ════════════════════════════════════════════════════════════════════════════
+\\ 3. Czy jest nowsza wersja niz zainstalowana?
+\\ ════════════════════════════════════════════════════════════════════════════
 ~> [3/6] Porownanie wersji...
 
-;; Numer wersji jadra Linux wyciagniety z nazwy pliku, np.
-;; hackeros-kernel-cybersecurity_7.1.deb -> 7.1
+\\ Numer wersji jadra Linux wyciagniety z nazwy pliku, np.
+\\ hackeros-kernel-cybersecurity_7.1.deb -> 7.1
 >> bash -c "printf '%s' '@asset_kernel_name' | sed -E 's/^hackeros-kernel[a-z-]*_//; s/\\.deb\$//'" |> @remote_kver
 
 ~> Zainstalowana wersja jadra (pakiet): @installed_version
@@ -140,9 +139,9 @@ done
 
 ::yellow Dostepna nowsza wersja jadra: @remote_kver (zainstalowana: @installed_version)
 
-;; ════════════════════════════════════════════════════════════════════════════
-;; 4. Pobieranie .deb (jadro + headers), z retry + wznawianiem
-;; ════════════════════════════════════════════════════════════════════════════
+\\ ════════════════════════════════════════════════════════════════════════════
+\\ 4. Pobieranie .deb (jadro + headers), z retry + wznawianiem
+\\ ════════════════════════════════════════════════════════════════════════════
 ~> [4/6] Pobieranie pakietow .deb...
 
 % url_kernel  = https://github.com/HackerOS-Linux-System/HackerOS-Kernel/releases/download/@latest_tag/@asset_kernel_name
@@ -164,9 +163,9 @@ done
     > exit 1
 done
 
-;; Weryfikacja, ze pobrane pliki to naprawde poprawne archiwa .deb (a nie
-;; np. urwana strona HTML po nieudanym pobraniu, ktora curl mimo wszystko
-;; zapisal na dysk).
+\\ Weryfikacja, ze pobrane pliki to naprawde poprawne archiwa .deb (a nie
+\\ np. urwana strona HTML po nieudanym pobraniu, ktora curl mimo wszystko
+\\ zapisal na dysk).
 >> bash -c "dpkg-deb -I '@work_dir/@asset_kernel_name' >/dev/null 2>&1 && echo OK || echo ZLE" |> @check_kernel_deb
 >> bash -c "dpkg-deb -I '@work_dir/@asset_headers_name' >/dev/null 2>&1 && echo OK || echo ZLE" |> @check_headers_deb
 
@@ -186,14 +185,14 @@ done
 
 ::green Pobrane pakiety sa poprawne.
 
-;; ════════════════════════════════════════════════════════════════════════════
-;; 5. Atomowa podmiana jadra przez apt
-;; ════════════════════════════════════════════════════════════════════════════
-;; Celowo NIE robimy "apt remove stare-jadro" a potem "apt install nowe.deb"
-;; w dwoch osobnych krokach — to zostawia okno, w ktorym system nie ma
-;; zadnego zainstalowanego jadra HackerOS. Zamiast tego dajemy apt oba .deb
-;; naraz: to jedna transakcja dpkg, ktora podmienia (upgrade) istniejacy
-;; pakiet w miejscu — albo sie w calosci powiedzie, albo dpkg wycofa zmiany.
+\\ ════════════════════════════════════════════════════════════════════════════
+\\ 5. Atomowa podmiana jadra przez apt
+\\ ════════════════════════════════════════════════════════════════════════════
+\\ Celowo NIE robimy "apt remove stare-jadro" a potem "apt install nowe.deb"
+\\ w dwoch osobnych krokach — to zostawia okno, w ktorym system nie ma
+\\ zadnego zainstalowanego jadra HackerOS. Zamiast tego dajemy apt oba .deb
+\\ naraz: to jedna transakcja dpkg, ktora podmienia (upgrade) istniejacy
+\\ pakiet w miejscu — albo sie w calosci powiedzie, albo dpkg wycofa zmiany.
 ~> [5/6] Instalacja nowego jadra (atomowa transakcja apt)...
 
 > apt-get install -y @work_dir/@asset_kernel_name @work_dir/@asset_headers_name
@@ -208,9 +207,9 @@ done
     > exit 1
 done
 
-;; ════════════════════════════════════════════════════════════════════════════
-;; 6. Sprzatanie
-;; ════════════════════════════════════════════════════════════════════════════
+\\ ════════════════════════════════════════════════════════════════════════════
+\\ 6. Sprzatanie
+\\ ════════════════════════════════════════════════════════════════════════════
 ~> [6/6] Sprzatanie plikow tymczasowych...
 > rm -rf @work_dir
 
