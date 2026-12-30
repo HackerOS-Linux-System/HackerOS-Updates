@@ -1,6 +1,5 @@
 #!/usr/bin/hl
 
-using <gen 2>
 
 // curl
 // git
@@ -9,7 +8,7 @@ using <gen 2>
 # <main/hk-parser>
 # <main/hk-attest>
 
-;; ── Stale (adresy mozna podmienic zmiennymi srodowiskowymi - testy) ─────────
+\\ ── Stale (adresy mozna podmienic zmiennymi srodowiskowymi - testy) ─────────
 % LOCAL_JSON = /usr/share/HackerOS/Config-Files/release-info.json
 % RAW = https://raw.githubusercontent.com/HackerOS-Linux-System/HackerOS-Updates/main
 % REPO_URL = https://github.com/HackerOS-Linux-System/HackerOS-Updates.git
@@ -45,7 +44,7 @@ done
     % REPO_URL = @HOS_UPDATES_REPO
 done
 
-;; ── Argumenty ────────────────────────────────────────────────────────────────
+\\ ── Argumenty ────────────────────────────────────────────────────────────────
 >> printf '%s\n' "@arg0" "@arg1" "@arg2" "@arg3" | grep -qx -e '--auto' && echo yes || echo no |> @AUTO
 >> printf '%s\n' "@arg0" "@arg1" "@arg2" "@arg3" | grep -qx -e '--force' -e 'force' && echo yes || echo no |> @FORCE
 >> printf '%s\n' "@arg0" "@arg1" "@arg2" "@arg3" | grep -qx -e '--no-attest' && echo yes || echo no |> @NOATT
@@ -60,7 +59,7 @@ done
 >> case "@CMD0" in ""|update) echo update;; check|status|verify|rollback|auto|pin|help) echo "@CMD0";; *) echo help;; esac |> @CMD
 >> test "@HOS_LOCK_HELD" = "1" && echo yes || echo no |> @LH
 
-;; ── Wspolne ──────────────────────────────────────────────────────────────────
+\\ ── Wspolne ──────────────────────────────────────────────────────────────────
 : do_exit def
     ? switch @RC
     | 0
@@ -83,7 +82,7 @@ done
     > rm -rf @TMP_LITE
 done
 
-;; ponowne uruchomienie tego skryptu pod flock (aktualizacje/rollback nie moga sie nakladac)
+\\ ponowne uruchomienie tego skryptu pod flock (aktualizacje/rollback nie moga sie nakladac)
 : relock def
     >> test -w /run/lock && echo /run/lock/hackeros-unpack.lock || echo /tmp/hackeros-unpack.lock |> @LOCK_FILE
     >> mktemp /tmp/hackeros-rc.XXXXXX |> @RCF
@@ -94,7 +93,7 @@ done
     -- do_exit
 done
 
-;; paczka aktualizacji z poswiadczonego wydania HackerOS-Updates (albo tryb awaryjny/testowy)
+\\ paczka aktualizacji z poswiadczonego wydania HackerOS-Updates (albo tryb awaryjny/testowy)
 : pkg_attest def
     % PKG_ATTESTED = no
     % PKG_TAG =
@@ -135,7 +134,7 @@ done
     >> test -n "@HOS_UPDATES_RAW" && echo ok || (curl -fsI --max-time 10 -o /dev/null https://raw.githubusercontent.com && echo ok || echo fail) |> @NET
     ? switch @NET
     | ok
-        ;; ok
+        \\ ok
     | *
         ::red Brak polaczenia z GitHubem. Przerywam - system nie zostal zmieniony.
         % RC = 2
@@ -143,7 +142,7 @@ done
     done
 done
 
-;; wersje: lokalna (release-info.json), zdalna (version.hacker), czy nowsze, czy wycofane
+\\ wersje: lokalna (release-info.json), zdalna (version.hacker), czy nowsze, czy wycofane
 : read_versions def
     -- pkg_attest
     >> sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^ "]*\).*/\1/p' "@LOCAL_JSON" 2>/dev/null || true |> @LOCAL_VER
@@ -177,7 +176,7 @@ done
     ~> Wydanie HackerOS: lokalne [@LOCAL_VER], zdalne [@REMOTE_VER]
 done
 
-;; pelny klon (nowe wydanie / pin / force) albo lekki zestaw (unpack.hl + hk-parser)
+\\ pelny klon (nowe wydanie / pin / force) albo lekki zestaw (unpack.hl + hk-parser)
 : prepare_full def
     ~> Pobieranie aktualizacji (pelne repozytorium)...
     > rm -rf @TMP_REPO
@@ -212,7 +211,7 @@ done
     done
 done
 
-;; uruchom unpack.hl; kod wyjscia trafia do RC (flagi przez srodowisko)
+\\ uruchom unpack.hl; kod wyjscia trafia do RC (flagi przez srodowisko)
 : run_unpack def
     >> mktemp /tmp/hackeros-rc.XXXXXX |> @RCF
     >> bash -c 'HB=$(readlink -f /proc/$PPID/exe); if [ "@AUTO" = yes ]; then export HOS_NO_USER=1; fi; if [ "@FORCE" = yes ]; then export HOS_FORCE=1; fi; if [ "@CHECKMODE" = yes ]; then export HOS_CHECK_ONLY=1; fi; if [ "@NOATT" = yes ]; then export HOS_ATTEST=off; fi; export HOS_PKG_TAG="@PKG_TAG" HOS_PKG_COMMIT="@PKG_COMMIT"; export HOS_LOCK_HELD=1; "$HB" run "@UNPACK"; echo $? > "@RCF"'
@@ -232,13 +231,13 @@ done
     | 10
         ::yellow Sa dostepne aktualizacje. Uruchom: hacker update
     | 75
-        ;; komunikat w do_exit
+        \\ komunikat w do_exit
     | *
         ::red Aktualizacja zakonczona nieoczekiwanym kodem @RC
     done
 done
 
-;; ── update ───────────────────────────────────────────────────────────────────
+\\ ── update ───────────────────────────────────────────────────────────────────
 : cmd_update def
     -- net_check
     -- read_versions
@@ -263,7 +262,7 @@ done
     -- do_exit
 done
 
-;; ── check ────────────────────────────────────────────────────────────────────
+\\ ── check ────────────────────────────────────────────────────────────────────
 : cmd_check def
     -- net_check
     -- read_versions
@@ -281,7 +280,7 @@ done
     -- do_exit
 done
 
-;; ── status ───────────────────────────────────────────────────────────────────
+\\ ── status ───────────────────────────────────────────────────────────────────
 : cmd_status def
     >> sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^ "]*\).*/\1/p' "@LOCAL_JSON" 2>/dev/null || true |> @LV
     ::bold === Status HackerOS Updates ===
@@ -354,7 +353,7 @@ done
     -- do_exit
 done
 
-;; ── verify ───────────────────────────────────────────────────────────────────
+\\ ── verify ───────────────────────────────────────────────────────────────────
 : cmd_verify def
     >> test -f "@SUMS_FILE" && echo yes || echo no |> @HASSUM
     ? switch @HASSUM
@@ -376,7 +375,7 @@ done
     -- do_exit
 done
 
-;; ── rollback ─────────────────────────────────────────────────────────────────
+\\ ── rollback ─────────────────────────────────────────────────────────────────
 : rb_list def
     ::bold === Dostepne wycofania ===
     >> test -d "/usr/share/.HackerOS_old" && echo tak || echo nie |> @HO
@@ -433,7 +432,7 @@ done
 done
 
 : rb_tool def
-    ;; SUB1 = nazwa pliku albo pelna sciezka
+    \\ SUB1 = nazwa pliku albo pelna sciezka
     % _hk_file = @STATE_FILE
     % _hk_section = installed
     -- hk_list
@@ -516,12 +515,12 @@ done
     -- do_exit
 done
 
-;; ── auto (systemd timer z losowym opoznieniem) ───────────────────────────────
+\\ ── auto (systemd timer z losowym opoznieniem) ───────────────────────────────
 : cmd_auto def
     >> command -v systemctl > /dev/null 2>&1 && echo yes || echo no |> @HASSD
     ? switch @HASSD
     | yes
-        ;; ok
+        \\ ok
     | *
         ::red systemctl niedostepny - automatyczne aktualizacje wymagaja systemd.
         % RC = 1
@@ -567,12 +566,12 @@ done
     -- do_exit
 done
 
-;; ── pin (przypiecie konkretnego wydania) ─────────────────────────────────────
+\\ ── pin (przypiecie konkretnego wydania) ─────────────────────────────────────
 : cmd_pin def
     >> test -n "@SUB1" && echo yes || echo no |> @HASV
     ? switch @HASV
     | yes
-        ;; ok
+        \\ ok
     | *
         ::red Podaj wersje: update-hackeros.hl pin WERSJA  (np. pin 4.9)
         % RC = 1
@@ -583,13 +582,13 @@ done
     >> curl -fsSL --max-time 30 -o /tmp/hl_pin_releases.json "@PIN_RELEASES_API" && echo ok || echo fail |> @PL
     ? switch @PL
     | ok
-        ;; ok
+        \\ ok
     | *
         ::red Nie udalo sie pobrac listy wydan z @PIN_RELEASES_API
         % RC = 2
         -- do_exit
     done
-    ;; Normalizacja: "HackerOS V4.9", "v4.9", "V4.9", "4.9" -> "4.9" (bez rozroznienia wielkosci liter)
+    \\ Normalizacja: "HackerOS V4.9", "v4.9", "V4.9", "4.9" -> "4.9" (bez rozroznienia wielkosci liter)
     >> bash -c 'req=$(printf "%s" "$1" | sed -E "s/^[Hh]acker[Oo][Ss][[:space:]]*//; s/^[Vv]//" | tr -d " "); for t in $(grep -o "\"tag_name\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" /tmp/hl_pin_releases.json | sed -E "s/.*\"([^\"]*)\"\$/\1/"); do n=$(printf "%s" "$t" | sed -E "s/^[Hh]acker[Oo][Ss][[:space:]]*//; s/^[Vv]//" | tr -d " "); if [ "$n" = "$req" ]; then printf "%s" "$t"; break; fi; done' _ "@SUB1" |> @PIN_TAG
     > rm -f /tmp/hl_pin_releases.json
     >> test -n "@PIN_TAG" && echo yes || echo no |> @FOUND
@@ -602,7 +601,7 @@ done
         % RC = 1
         -- do_exit
     done
-    ;; weryfikacja poswiadczenia dla przypietego tagu
+    \\ weryfikacja poswiadczenia dla przypietego tagu
     % _att_repo = HackerOS-Updates
     % _att_tag = @PIN_TAG
     -- att_resolve
@@ -661,14 +660,14 @@ done
     -- do_exit
 done
 
-;; ═════════════════════════ START ═════════════════════════════════════════════
-;; status/check/verify/help tylko czytaja - bez blokady; reszta pod flock
+\\ ═════════════════════════ START ═════════════════════════════════════════════
+\\ status/check/verify/help tylko czytaja - bez blokady; reszta pod flock
 >> case "@CMD" in update|rollback|auto|pin) echo lock;; *) echo nolock;; esac |> @NEEDLOCK
 ? switch @NEEDLOCK
 | lock
     ? switch @LH
     | yes
-        ;; juz pod blokada
+        \\ juz pod blokada
     | *
         -- relock
     done
