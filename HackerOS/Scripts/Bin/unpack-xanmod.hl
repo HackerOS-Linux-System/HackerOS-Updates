@@ -1,29 +1,29 @@
-;;                                                                ,-.         
-;;          ,--,             ,-.----.                         ,--/ /|         
-;;        ,'_ /|       ,---, \    /  \                      ,--. :/ |         
-;;   .--. |  | :   ,-+-. /  ||   :    |                     :  : ' /          
-;; ,'_ /| :  . |  ,--.'|'   ||   | .\ :  ,--.--.     ,---.  |  '  /           
-;; |  ' | |  . . |   |  ,"' |.   : |: | /       \   /     \ '  |  :           
-;; |  | ' |  | | |   | /  | ||   |  \ :.--.  .-. | /    / ' |  |   \          
-;; :  | | :  ' ; |   | |  | ||   : .  | \__\/: . ..    ' /  '  : |. \         
-;; |  ; ' |  | ' |   | |  |/ :     |`-' ," .--.; |'   ; :__ |  | ' \ \        
-;; :  | : ;  ; | |   | |--'  :   : :   /  /  ,.  |'   | '.'|'  : |--'         
-;; '  :  `--'   \|   |/      |   | :  ;  :   .'   \   :    :;  |,'            
-;; :  ,      .-./'---'       `---'.|  |  ,     .-./\   \  / '--'              
-;;  `--`----'                  `---`   `--`---'     `----'                    
-;;  ,--,     ,--,                                  ____                       
-;;  |'. \   / .`|                                ,'  , `.                ,---,
-;;  ; \ `\ /' / ;                   ,---,     ,-+-,.' _ |   ,---.      ,---.'|
-;;  `. \  /  / .'               ,-+-. /  | ,-+-. ;   , ||  '   ,'\     |   | :
-;;   \  \/  / ./    ,--.--.    ,--.'|'   |,--.'|'   |  || /   /   |    |   | |
-;;    \  \.'  /    /       \  |   |  ,"' |   |  ,', |  |,.   ; ,. :  ,--.__| |
-;;     \  ;  ;    .--.  .-. | |   | /  | |   | /  | |--' '   | |: : /   ,'   |
-;;    / \  \  \    \__\/: . . |   | |  | |   : |  | ,    '   | .; :.   '  /  |
-;;   ;  /\  \  \   ," .--.; | |   | |  |/|   : |  |/     |   :    |'   ; |:  |
-;; ./__;  \  ;  \ /  /  ,.  | |   | |--' |   | |`-'       \   \  / |   | '/  '
-;; |   : / \  \  ;  :   .'   \|   |/     |   ;/            `----'  |   :    :|
-;; ;   |/   \  ' |  ,     .-./'---'      '---'                      \   \  /  
-;; `---'     `--` `--`---'                                           `----'   
+\\ ,-.
+\\ ,--,             ,-.----.                         ,--/ /|
+\\ ,'_ /|       ,---, \    /  \                      ,--. :/ |
+\\ .--. |  | :   ,-+-. /  ||   :    |                     :  : ' /
+\\ ,'_ /| :  . |  ,--.'|'   ||   | .\ :  ,--.--.     ,---.  |  '  /
+\\ |  ' | |  . . |   |  ,"' |.   : |: | /       \   /     \ '  |  :
+\\ |  | ' |  | | |   | /  | ||   |  \ :.--.  .-. | /    / ' |  |   \
+\\ :  | | :  ' ; |   | |  | ||   : .  | \__\/: . ..    ' /  '  : |. \
+\\ |  ; ' |  | ' |   | |  |/ :     |`-' ," .--.; |'   ; :__ |  | ' \ \
+\\ :  | : ;  ; | |   | |--'  :   : :   /  /  ,.  |'   | '.'|'  : |--'
+\\ '  :  `--'   \|   |/      |   | :  ;  :   .'   \   :    :;  |,'
+\\ :  ,      .-./'---'       `---'.|  |  ,     .-./\   \  / '--'
+\\ `--`----'                  `---`   `--`---'     `----'
+\\ ,--,     ,--,                                  ____
+\\ |'. \   / .`|                                ,'  , `.                ,---,
+\\ ; \ `\ /' / ;                   ,---,     ,-+-,.' _ |   ,---.      ,---.'|
+\\ `. \  /  / .'               ,-+-. /  | ,-+-. ;   , ||  '   ,'\     |   | :
+\\ \  \/  / ./    ,--.--.    ,--.'|'   |,--.'|'   |  || /   /   |    |   | |
+\\ \  \.'  /    /       \  |   |  ,"' |   |  ,', |  |,.   ; ,. :  ,--.__| |
+\\ \  ;  ;    .--.  .-. | |   | /  | |   | /  | |--' '   | |: : /   ,'   |
+\\ / \  \  \    \__\/: . . |   | |  | |   : |  | ,    '   | .; :.   '  /  |
+\\ ;  /\  \  \   ," .--.; | |   | |  |/|   : |  |/     |   :    |'   ; |:  |
+\\ ./__;  \  ;  \ /  /  ,.  | |   | |--' |   | |`-'       \   \  / |   | '/  '
+\\ |   : / \  \  ;  :   .'   \|   |/     |   ;/            `----'  |   :    :|
+\\ ;   |/   \  ' |  ,     .-./'---'      '---'                      \   \  /
+\\ `---'     `--` `--`---'                                           `----'
 
 // curl
 // git
@@ -36,9 +36,9 @@
 % REMOVE_SCRIPT  = /usr/share/HackerOS/Scripts/Bin/remove-debian-kernel.sh
 % CONFIG_DIR     = /tmp/hl_xanmod_cfg
 
-;; =============================================
-;; FUNKCJE
-;; =============================================
+\\ =============================================
+\\ FUNKCJE
+\\ =============================================
 
 : log def
     ~> @LOG_PREFIX @log_msg
@@ -62,7 +62,7 @@ done
     > lsb_release -sc > /tmp/hl_xanmod_codename.tmp
     > cat /tmp/hl_xanmod_codename.tmp
 
-    ;; Zapisz wpis repozytorium
+    \\ Zapisz wpis repozytorium
     > bash -c "echo 'deb [signed-by=/etc/apt/keyrings/xanmod-archive-keyring.gpg] http://deb.xanmod.org $(lsb_release -sc) main' | sudo tee /etc/apt/sources.list.d/xanmod-release.list > /dev/null"
 
     ^> apt-get update -y
@@ -80,10 +80,10 @@ done
 done
 
 : detect_cpu_variant def
-    ;; Wykryj wariant CPU z /proc/cpuinfo i porownaj z plikiem .hacker
+    \\ Wykryj wariant CPU z /proc/cpuinfo i porownaj z plikiem .hacker
     > grep -m1 "flags" /proc/cpuinfo > /tmp/hl_cpu_flags.tmp
 
-    ;; Sprawdz v3 (AVX2, BMI1, BMI2, FMA, MOVBE, XSAVE)
+    \\ Sprawdz v3 (AVX2, BMI1, BMI2, FMA, MOVBE, XSAVE)
     > grep -q "avx2" /tmp/hl_cpu_flags.tmp
     ? ok
         > grep -q "bmi1" /tmp/hl_cpu_flags.tmp
@@ -95,7 +95,7 @@ done
         done
     done
 
-    ;; Sprawdz v2 jesli v3 nie wykryto
+    \\ Sprawdz v2 jesli v3 nie wykryto
     ::exists /tmp/hl_cpu_variant.tmp
     ? err
         > grep -q "sse4_2" /tmp/hl_cpu_flags.tmp
@@ -107,7 +107,7 @@ done
         done
     done
 
-    ;; Domyslnie v1
+    \\ Domyslnie v1
     ::exists /tmp/hl_cpu_variant.tmp
     ? err
         > bash -c "printf 'x64v1' > /tmp/hl_cpu_variant.tmp"
@@ -210,15 +210,15 @@ done
     -- log
 done
 
-;; =============================================
-;; MAIN
-;; =============================================
+\\ =============================================
+\\ MAIN
+\\ =============================================
 
 ::hr 60
 ::bold Instalator jadra XanMod -- HackerOS
 ::hr 60
 
-;; Pobierz plik CPU patterns
+\\ Pobierz plik CPU patterns
 % log_msg = Start
 -- log
 
@@ -246,7 +246,7 @@ done
     > exit 1
 done
 
-;; Wykryj wariant CPU
+\\ Wykryj wariant CPU
 % log_msg = Wykrywam wariant CPU...
 -- log
 
@@ -265,25 +265,25 @@ done
 ~> Wariant CPU:
 > cat /tmp/hl_cpu_variant.tmp
 
-;; Instalacja repozytorium i pakietu
+\\ Instalacja repozytorium i pakietu
 -- add_xanmod_repo
 -- install_xanmod_pkg
 
-;; Sterowniki NVIDIA
+\\ Sterowniki NVIDIA
 -- check_nvidia
 
-;; Usun debianowe jadra (na koncu!)
+\\ Usun debianowe jadra (na koncu!)
 -- remove_debian_kernel
 
-;; Zapisz konfiguracje
+\\ Zapisz konfiguracje
 -- save_config
 
-;; Aktualizuj GRUB
+\\ Aktualizuj GRUB
 % log_msg = Aktualizuje GRUB...
 -- log
 ^> update-grub
 
-;; Sprzatanie
+\\ Sprzatanie
 > rm -f /tmp/hl_cpu_variant.tmp /tmp/hl_lscpu.tmp /tmp/hl_cpu_model.tmp /tmp/hl_xanmod_codename.tmp
 
 ::nl
