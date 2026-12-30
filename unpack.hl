@@ -1,11 +1,10 @@
 #/usr/bin/hl
-using <gen 2>
 
 // curl
 // awk
 // flock
 
-;; ── Stale ────────────────────────────────────────────────────────────────────
+\\ ── Stale ────────────────────────────────────────────────────────────────────
 % MANIFEST_URL = https://raw.githubusercontent.com/HackerOS-Linux-System/HackerOS/main/packages/manifest.hk
 % GH = https://github.com/HackerOS-Linux-System
 % SHARE = /usr/share/HackerOS
@@ -34,7 +33,7 @@ using <gen 2>
 % TREE_ACT = none
 % RC = 0
 
-;; ── Liczniki ─────────────────────────────────────────────────────────────────
+\\ ── Liczniki ─────────────────────────────────────────────────────────────────
 : c_ok def
     $( @UPD_OK + 1 ) -> @UPD_OK
 done
@@ -55,12 +54,12 @@ done
     % FAILED_LIST = @FAILED_LIST @T_NAME
 done
 
-;; ── Zakonczenie ──────────────────────────────────────────────────────────────
+\\ ── Zakonczenie ──────────────────────────────────────────────────────────────
 : cleanup def
     > rm -rf @WORK
 done
 
-;; kod wyjscia z RC (HL nie interpoluje zmiennych w "exit")
+\\ kod wyjscia z RC (HL nie interpoluje zmiennych w "exit")
 : do_exit def
     ? switch @RC
     | 0
@@ -79,14 +78,14 @@ done
     done
 done
 
-;; przerwanie PRZED zmianami w systemie
+\\ przerwanie PRZED zmianami w systemie
 : abort def
     % RC = 2
     -- cleanup
     -- do_exit
 done
 
-;; ── Blokada: ponowne uruchomienie pod flock ──────────────────────────────────
+\\ ── Blokada: ponowne uruchomienie pod flock ──────────────────────────────────
 : relock def
     >> test -w /run/lock && echo /run/lock/hackeros-unpack.lock || echo /tmp/hackeros-unpack.lock |> @LOCK_FILE
     >> mktemp /tmp/hackeros-rc.XXXXXX |> @RCF
@@ -97,10 +96,10 @@ done
     -- do_exit
 done
 
-;; ── Instalacja jednego pliku ─────────────────────────────────────────────────
-;; Wejscie: T_KEY (klucz w manifest.hk), T_REPO, T_ASSET, T_DIR, T_SUDO (yes/no),
-;;          T_MODE (required/optional), T_AS (opcjonalna nazwa docelowa),
-;;          T_KEEP (ile poprzednich wersji trzymac w prev/), T_VERIFY (hl)
+\\ ── Instalacja jednego pliku ─────────────────────────────────────────────────
+\\ Wejscie: T_KEY (klucz w manifest.hk), T_REPO, T_ASSET, T_DIR, T_SUDO (yes/no),
+\\ T_MODE (required/optional), T_AS (opcjonalna nazwa docelowa),
+\\ T_KEEP (ile poprzednich wersji trzymac w prev/), T_VERIFY (hl)
 
 : tool_kind def
     >> printf '%s' '@T_ASSET' | grep -q '[.]love$' && echo zip || echo bin |> @T_KIND
@@ -129,7 +128,7 @@ done
 done
 
 : stage_present def
-    ;; optional: aktualizuj tylko jesli juz zainstalowane
+    \\ optional: aktualizuj tylko jesli juz zainstalowane
     ? switch @T_MODE
     | optional
         >> test -e "@T_DEST" && echo yes || echo no |> @T_PRESENT
@@ -144,7 +143,7 @@ done
     done
 done
 
-;; Decyzja: czy w ogole trzeba cos robic? (stan + rozmiar + wycofane wersje)
+\\ Decyzja: czy w ogole trzeba cos robic? (stan + rozmiar + wycofane wersje)
 : stage_state def
     % _hk_file = @STATE_FILE
     % _hk_section = installed
@@ -178,7 +177,7 @@ done
 done
 
 : stage_check def
-    ;; tryb check: tylko raportuj
+    \\ tryb check: tylko raportuj
     ? switch @CHECK
     | yes
         >> test -n "@T_OLDVER" && echo @T_OLDVER || echo brak-w-stanie |> @T_SHOWOLD
@@ -225,7 +224,7 @@ done
     done
 done
 
-;; poprzednie wersje: <prev>/<sciezka>.1 (ostatnia), .2 (starsza) + .ver z numerem wersji
+\\ poprzednie wersje: <prev>/<sciezka>.1 (ostatnia), .2 (starsza) + .ver z numerem wersji
 : stage_rotate def
     ? switch @T_SUDO
     | yes
@@ -261,9 +260,9 @@ done
 done
 
 : stage_verify def
-    ;; po instalacji hl: sprawdz czy nowa binarka daje sie uruchomic (kody 126/127 =
-    ;; nie startuje, 132/134/139 = crash), inaczej rollback do poprzedniej wersji.
-    ;; Kod 1 (np. blokada "tylko HackerOS") oznacza, ze binarka dziala.
+    \\ po instalacji hl: sprawdz czy nowa binarka daje sie uruchomic (kody 126/127 =
+    \\ nie startuje, 132/134/139 = crash), inaczej rollback do poprzedniej wersji.
+    \\ Kod 1 (np. blokada "tylko HackerOS") oznacza, ze binarka dziala.
     ? switch @T_VERIFY
     | hl
         >> "@T_DEST" version > /dev/null 2>&1; r=$?; case $r in 126|127|132|134|135|139) echo bad;; *) echo ok;; esac |> @T_HLV
@@ -285,7 +284,7 @@ done
     done
 done
 
-;; zapis nowego stanu po udanej instalacji
+\\ zapis nowego stanu po udanej instalacji
 : stage_record_new def
     >> stat -c %s "@T_DEST" |> @T_SIZE2
     >> sha256sum "@T_TMP" | cut -d' ' -f1 |> @T_SHA
@@ -294,7 +293,7 @@ done
     >> printf '%s  %s\n' '@T_SHA' '@T_DEST' >> "@WORK/sums"
 done
 
-;; zachowanie dotychczasowego stanu (aktualne / wstrzymane / blad)
+\\ zachowanie dotychczasowego stanu (aktualne / wstrzymane / blad)
 : stage_record_keep def
     >> test -n "@T_OLDVER" -a -e "@T_DEST" && echo yes || echo no |> @T_HASOLD
     ? switch @T_HASOLD
@@ -351,7 +350,7 @@ done
     | same
         ? switch @CHECK
         | yes
-            ;; w trybie check nie wypisujemy aktualnych
+            \\ w trybie check nie wypisujemy aktualnych
         | *
             ::cyan @T_NAME @T_VER - aktualne
         done
@@ -375,7 +374,7 @@ done
     done
 done
 
-;; jeden plik: dest = T_DIR/T_ASSET (lub T_DIR/T_AS)
+\\ jeden plik: dest = T_DIR/T_ASSET (lub T_DIR/T_AS)
 : tool_asset def
     -- tool_kind
     >> test -n "@T_AS" && echo as || echo plain |> @T_ASM
@@ -388,7 +387,7 @@ done
     -- install_tool
 done
 
-;; ── Stan systemu (drzewo + wydanie) ──────────────────────────────────────────
+\\ ── Stan systemu (drzewo + wydanie) ──────────────────────────────────────────
 : read_sys def
     % _hk_file = @STATE_FILE
     % _hk_section = system
@@ -410,7 +409,7 @@ done
     >> test -f "@UPD_DIR/HackerOS/Config-Files/release-info.json" && echo ok || echo bad |> @SRC_OK
     ? switch @SRC_OK
     | ok
-        ;; ok
+        \\ ok
     | *
         ::red Brak @UPD_DIR/HackerOS/Config-Files/release-info.json - przerywam
         -- abort
@@ -470,7 +469,7 @@ done
     done
 done
 
-;; ── Zapis stanu i raportu ────────────────────────────────────────────────────
+\\ ── Zapis stanu i raportu ────────────────────────────────────────────────────
 : write_state def
     >> printf '[installed]\n' > "@WORK/state.hk"
     >> cat "@WORK/st_installed" >> "@WORK/state.hk"
@@ -490,12 +489,12 @@ done
     ^> install -D -m 644 -o root -g root "@WORK/last-run.hk" "@LAST_RUN" && echo ok || echo fail |> @LR
 done
 
-;; ── Biblioteki z repo aktualizacji (hk-parser, hk-attest) ─────────────────────
+\\ ── Biblioteki z repo aktualizacji (hk-parser, hk-attest) ─────────────────────
 : lib_step def
     >> test -f "@UPD_DIR/main-libs/@L_NAME.hl" && echo yes || echo no |> @HAVE_LIB
     ? switch @HAVE_LIB
     | yes
-        ;; ok
+        \\ ok
     | *
         ::red Brak @UPD_DIR/main-libs/@L_NAME.hl - niekompletne repo aktualizacji
         -- abort
@@ -507,7 +506,7 @@ done
     | *
         ? switch @CHECK
         | yes
-            ;; check: biblioteka z repo zostanie zaladowana bez instalowania
+            \\ check: biblioteka z repo zostanie zaladowana bez instalowania
         | *
             ^> install -D -m 644 -o root -g root "@UPD_DIR/main-libs/@L_NAME.hl" "@LIBS_DIR/@L_NAME.hl" && echo ok || echo fail |> @LIB_IN
             ? switch @LIB_IN
@@ -521,7 +520,7 @@ done
     done
 done
 
-;; ── Manifest z NAJNOWSZEGO poswiadczonego wydania repozytorium HackerOS ──────
+\\ ── Manifest z NAJNOWSZEGO poswiadczonego wydania repozytorium HackerOS ──────
 : manifest_attest def
     % _att_repo = HackerOS
     % _att_tag =
@@ -545,7 +544,7 @@ done
     done
 done
 
-;; ── Przejecie stanu z poprzedniej wersji skryptu (installed.hk) ──────────────
+\\ ── Przejecie stanu z poprzedniej wersji skryptu (installed.hk) ──────────────
 : migrate_state def
     >> test ! -f "@STATE_FILE" -a -f "@STATE_DIR/installed.hk" && echo yes || echo no |> @MIG
     ? switch @MIG
@@ -576,7 +575,7 @@ done
     done
 done
 
-;; ── Jednostki systemd tworzy ten skrypt (nie sa plikami w repo) ──────────────
+\\ ── Jednostki systemd tworzy ten skrypt (nie sa plikami w repo) ──────────────
 : units_step def
     >> test -d /etc/systemd/system -a -z "@HOS_NO_UNITS" && echo yes || echo no |> @UN_OK
     ? switch @UN_OK
@@ -602,20 +601,20 @@ done
     done
 done
 
-;; ═════════════════════════ START ═════════════════════════════════════════════
+\\ ═════════════════════════ START ═════════════════════════════════════════════
 >> test "@arg0" = "force" -o -n "@HOS_FORCE" && echo yes || echo no |> @FORCE
 >> test -n "@HOS_CHECK_ONLY" && echo yes || echo no |> @CHECK
 >> test -n "@HOS_NO_USER" && echo yes || echo no |> @NOUSER
 >> test "@HOS_LOCK_HELD" = "1" && echo yes || echo no |> @LH
 
-;; blokada przeciw rownoleglym aktualizacjom (check-only niczego nie zmienia)
+\\ blokada przeciw rownoleglym aktualizacjom (check-only niczego nie zmienia)
 ? switch @CHECK
 | yes
-    ;; bez blokady
+    \\ bez blokady
 | *
     ? switch @LH
     | yes
-        ;; juz pod blokada
+        \\ juz pod blokada
     | *
         -- relock
     done
@@ -633,19 +632,19 @@ done
 >> test -n "@HOS_MANIFEST_URL" && echo yes || echo no |> @OVR
 >> bash -c 'readlink -f /proc/$PPID/exe' |> @HLBIN
 
-;; katalog z repo aktualizacji = katalog tego skryptu (pelny klon albo samo unpack.hl + main-libs)
+\\ katalog z repo aktualizacji = katalog tego skryptu (pelny klon albo samo unpack.hl + main-libs)
 >> dirname "$(readlink -f '@HL_SCRIPT')" |> @UPD_DIR
 ::cyan Repo: @UPD_DIR  |  uzytkownik: @USER_HOME
 
-;; odzysk po przerwanej podmianie /usr/share/HackerOS (tylko gdy nie check)
+\\ odzysk po przerwanej podmianie /usr/share/HackerOS (tylko gdy nie check)
 ? switch @CHECK
 | yes
-    ;; nic
+    \\ nic
 | *
     ^> bash -c 'if [ ! -d @SHARE ] && [ -d /usr/share/.HackerOS_old ]; then mv /usr/share/.HackerOS_old @SHARE; fi; rm -rf /usr/share/.HackerOS_new /usr/share/.HackerOS_swap' && echo ok || echo fail |> @REC
 done
 
-;; ── KROK 1: biblioteki (hk-parser, hk-attest) + manifest.hk ──────────────────
+\\ ── KROK 1: biblioteki (hk-parser, hk-attest) + manifest.hk ──────────────────
 ::bold [1/9] Biblioteki i manifest.hk
 % L_NAME = hk-parser
 -- lib_step
@@ -673,7 +672,7 @@ done
 >> curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 60 -o "@MANIFEST" "@MANIFEST_URL" && echo ok || echo fail |> @MF
 ? switch @MF
 | ok
-    ;; ok
+    \\ ok
 | *
     ::red Nie mozna pobrac manifest.hk - przerywam, system NIE zostal zmieniony
     -- abort
@@ -683,7 +682,7 @@ done
 -- hk_is_valid
 ? switch @_hk_found
 | true
-    ;; ok
+    \\ ok
 | *
     ::red manifest.hk ma niepoprawny format - przerywam, system NIE zostal zmieniony
     -- abort
@@ -700,7 +699,7 @@ done
 >> sha256sum "@MANIFEST" | cut -d' ' -f1 |> @MANIFEST_SHA
 ? switch @CHECK
 | yes
-    ;; check niczego nie zapisuje
+    \\ check niczego nie zapisuje
 | *
     -- migrate_state
 done
@@ -710,7 +709,7 @@ done
 % SYS_RTREE = @OLD_RTREE
 % SYS_RREL = @OLD_RREL
 
-;; ── KROK 2: struktura /usr/share/HackerOS (tylko gdy sie zmienila) ───────────
+\\ ── KROK 2: struktura /usr/share/HackerOS (tylko gdy sie zmienila) ───────────
 ::bold [2/9] Struktura /usr/share/HackerOS
 >> test -d "@UPD_DIR/HackerOS" && echo yes || echo no |> @HAVE_TREE
 ? switch @HAVE_TREE
@@ -720,7 +719,7 @@ done
     ::cyan Brak drzewa HackerOS w repo (tryb samych narzedzi) - struktura bez zmian
 done
 
-;; ── KROK 3: aplikacje (HackerOS-Apps) ────────────────────────────────────────
+\\ ── KROK 3: aplikacje (HackerOS-Apps) ────────────────────────────────────────
 ::bold [3/9] Aplikacje
 % T_SUDO = yes
 % T_MODE = required
@@ -746,7 +745,7 @@ done
 % T_ASSET = HackerOS-Welcome
 -- tool_asset
 
-;; ── KROK 4: gry (duze pliki - trzymamy tylko 1 poprzednia wersje) ────────────
+\\ ── KROK 4: gry (duze pliki - trzymamy tylko 1 poprzednia wersje) ────────────
 ::bold [4/9] Gry
 % T_KEEP = 1
 % T_DIR = @GAMES_DIR
@@ -757,7 +756,7 @@ done
     -- tool_asset
 done
 
-;; ── KROK 5: Steam ────────────────────────────────────────────────────────────
+\\ ── KROK 5: Steam ────────────────────────────────────────────────────────────
 ::bold [5/9] HackerOS Steam
 % T_DIR = @STEAM_BIN
 % T_KEY = HackerOS Steam
@@ -768,7 +767,7 @@ done
 done
 % T_KEEP = 2
 
-;; ── KROK 6: narzedzia CLI w /usr/bin ─────────────────────────────────────────
+\\ ── KROK 6: narzedzia CLI w /usr/bin ─────────────────────────────────────────
 ::bold [6/9] Narzedzia /usr/bin
 % T_DIR = /usr/bin
 % T_KEY = hacker
@@ -808,7 +807,7 @@ done
 % T_ASSET = hedit
 -- tool_asset
 
-;; ── KROK 7: edycje opcjonalne (tylko jesli juz zainstalowane) ────────────────
+\\ ── KROK 7: edycje opcjonalne (tylko jesli juz zainstalowane) ────────────────
 ::bold [7/9] Pakiety opcjonalne (aktualizowane tylko jesli zainstalowane)
 % T_MODE = optional
 % T_KEY = gaming-cli
@@ -849,7 +848,7 @@ done
 -- tool_asset
 % T_MODE = required
 
-;; ── KROK 8: konfiguracja uzytkownika (~/.hackeros/hacker) ────────────────────
+\\ ── KROK 8: konfiguracja uzytkownika (~/.hackeros/hacker) ────────────────────
 ::bold [8/9] Konfiguracja uzytkownika
 ? switch @NOUSER
 | yes
@@ -865,14 +864,14 @@ done
     done
     ? switch @CHECK
     | yes
-        ;; bez zmian
+        \\ bez zmian
     | *
         >> bash -c 'if [ "$(id -u)" = 0 ] && [ -n "$SUDO_USER" ] && [ "$SUDO_USER" != root ]; then chown -R "$SUDO_USER": "@USER_HOME/.hackeros"; fi' && echo ok || echo fail |> @CHO
     done
     % T_SUDO = yes
 done
 
-;; ── KROK 9: Hacker Lang (na koncu - podmienia interpreter) ───────────────────
+\\ ── KROK 9: Hacker Lang (na koncu - podmienia interpreter) ───────────────────
 ::bold [9/9] Hacker Lang
 % T_DIR = /usr/bin
 % T_KEY = Hacker Lang
@@ -882,10 +881,10 @@ done
 -- tool_asset
 % T_VERIFY =
 
-;; ── Podsumowanie, stan, kod wyjscia ──────────────────────────────────────────
+\\ ── Podsumowanie, stan, kod wyjscia ──────────────────────────────────────────
 ? switch @CHECK
 | yes
-    ;; nic
+    \\ nic
 | *
     -- units_step
 done
