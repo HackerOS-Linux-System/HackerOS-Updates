@@ -1,32 +1,31 @@
 #!/usr/bin/hl
 
-using <gen 2>
 
 // curl
 // git
 
-;; Plik lokalny .hk — format:
-;;   [metadata]
-;;   -> version => "0.5 -> HackerOS Wallpapers 0.5"
+\\ Plik lokalny .hk — format:
+\\ [metadata]
+\\ -> version => "0.5 -> HackerOS Wallpapers 0.5"
 % LOCAL_HK    = /usr/share/wallpapers/release-info.hk
 
-;; Zdalna wersja — bezposrednio plik .hk z repo
+\\ Zdalna wersja — bezposrednio plik .hk z repo
 % REMOTE_URL  = https://raw.githubusercontent.com/HackerOS-Linux-System/HackerOS-Updates/main/wallpaper-updates/wallpapers/release-info.hk
 % TMP_REMOTE  = /tmp/wallpapers-release-info.hk
 % TMP_DIR     = /tmp/HackerOS-Updates
 
-;; ── Plik lokalny ─────────────────────────────────────────────────────────────
+\\ ── Plik lokalny ─────────────────────────────────────────────────────────────
 ::exists @LOCAL_HK
 ? err
     ~> Brak pliku: @LOCAL_HK
     > exit 1
 done
 
-;; Odczytaj wersje z pola: -> version => "0.5 -> ..."
+\\ Odczytaj wersje z pola: -> version => "0.5 -> ..."
 >> grep -E '^\s*->\s*version\s*=>' @LOCAL_HK | sed 's/.*=>[[:space:]]*//' | sed 's/["\x27]//g' | awk '{print $1}' |> @LOCAL_VERSION
 ~> Lokalna wersja tapet: @LOCAL_VERSION
 
-;; ── Pobierz zdalny plik .hk ───────────────────────────────────────────────────
+\\ ── Pobierz zdalny plik .hk ───────────────────────────────────────────────────
 > curl -fsSL -o @TMP_REMOTE @REMOTE_URL
 ? err
     ~> Nie udalo sie pobrac zdalnego release-info.hk.
@@ -44,7 +43,7 @@ done
     > exit 1
 done
 
-;; ── Porownanie ────────────────────────────────────────────────────────────────
+\\ ── Porownanie ────────────────────────────────────────────────────────────────
 >> printf "%s\n%s" @LOCAL_VERSION @REMOTE_VERSION | sort -V | head -n1 |> @_lower
 
 > test "@_lower" = "@LOCAL_VERSION"
