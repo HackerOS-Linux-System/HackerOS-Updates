@@ -3,9 +3,9 @@
 // flatpak
 // fwupdmgr
 
-;; =============================================
-;; FUNKCJA: Autentykacja sudo
-;; =============================================
+\\ =============================================
+\\ FUNKCJA: Autentykacja sudo
+\\ =============================================
 
 : authenticate_sudo def
     ::yellow Authenticating sudo credentials...
@@ -17,9 +17,9 @@
     done
 done
 
-;; =============================================
-;; FUNKCJA: Aktualizacja APT
-;; =============================================
+\\ =============================================
+\\ FUNKCJA: Aktualizacja APT
+\\ =============================================
 
 : update_apt def
     ::hr 60
@@ -61,9 +61,9 @@ done
     done
 done
 
-;; =============================================
-;; FUNKCJA: Aktualizacja Snap
-;; =============================================
+\\ =============================================
+\\ FUNKCJA: Aktualizacja Snap
+\\ =============================================
 
 : update_snap def
     ::hr 60
@@ -90,9 +90,9 @@ done
     done
 done
 
-;; =============================================
-;; FUNKCJA: Aktualizacja Flatpak
-;; =============================================
+\\ =============================================
+\\ FUNKCJA: Aktualizacja Flatpak
+\\ =============================================
 
 : update_flatpak def
     ::hr 60
@@ -119,9 +119,9 @@ done
     done
 done
 
-;; =============================================
-;; FUNKCJA: Aktualizacja Firmware
-;; =============================================
+\\ =============================================
+\\ FUNKCJA: Aktualizacja Firmware
+\\ =============================================
 
 : update_firmware def
     ::hr 60
@@ -151,9 +151,9 @@ done
     done
 done
 
-;; =============================================
-;; FUNKCJA: Aktualizacja HackerOS
-;; =============================================
+\\ =============================================
+\\ FUNKCJA: Aktualizacja HackerOS
+\\ =============================================
 
 : update_hackeros def
     ::hr 60
@@ -180,9 +180,9 @@ done
     done
 done
 
-;; =============================================
-;; FUNKCJA: Aktualizacja Tapet
-;; =============================================
+\\ =============================================
+\\ FUNKCJA: Aktualizacja Tapet
+\\ =============================================
 
 : update_wallpapers def
     ::hr 60
@@ -209,9 +209,9 @@ done
     done
 done
 
-;; =============================================
-;; FUNKCJA: Caly proces aktualizacji
-;; =============================================
+\\ =============================================
+\\ FUNKCJA: Caly proces aktualizacji
+\\ =============================================
 
 : perform_updates def
     ::hr 60
@@ -233,13 +233,13 @@ done
     ::hr 60
 done
 
-;; =============================================
-;; FUNKCJA: Menu po aktualizacji
-;; Wybor uzytkownika przez read do pliku tmp,
-;; nastepnie grep sprawdza zawartosc -- echo
-;; jest zabronione w HL wiec nie mozna uzyc
-;; echo "$choice" | grep
-;; =============================================
+\\ =============================================
+\\ FUNKCJA: Menu po aktualizacji
+\\ Wybor uzytkownika przez read do pliku tmp,
+\\ nastepnie grep sprawdza zawartosc -- echo
+\\ jest zabronione w HL wiec nie mozna uzyc
+\\ echo "$choice" | grep
+\\ =============================================
 
 : show_menu def
     ::hr 60
@@ -254,14 +254,14 @@ done
 
     ~> Wybierz opcje [e/r/s/t]:
 
-    ;; read -n 1 i zapis do pliku tmp bez echo
+    \\ read -n 1 i zapis do pliku tmp bez echo
     > bash -c "read -n 1 choice && printf '%s' \"$choice\" > /tmp/hl_menu_choice.tmp && echo"
     ? err
         ~> Brak wejscia - koniec.
         > exit 0
     done
 
-    ;; Opcja e -- exit
+    \\ Opcja e -- exit
     > grep -qi "^e$" /tmp/hl_menu_choice.tmp
 
     ? ok
@@ -270,7 +270,7 @@ done
         > exit 0
     done
 
-    ;; Opcja r -- reboot
+    \\ Opcja r -- reboot
     > grep -qi "^r$" /tmp/hl_menu_choice.tmp
 
     ? ok
@@ -279,7 +279,7 @@ done
         ^> reboot
     done
 
-    ;; Opcja s -- shutdown
+    \\ Opcja s -- shutdown
     > grep -qi "^s$" /tmp/hl_menu_choice.tmp
 
     ? ok
@@ -288,7 +288,7 @@ done
         ^> shutdown -h now
     done
 
-    ;; Opcja t -- try again
+    \\ Opcja t -- try again
     > grep -qi "^t$" /tmp/hl_menu_choice.tmp
 
     ? ok
@@ -299,15 +299,15 @@ done
         -- show_menu
     done
 
-    ;; Nieznana opcja
+    \\ Nieznana opcja
     > rm -f /tmp/hl_menu_choice.tmp
     ::red Nieprawidlowa opcja. Uzyj: e, r, s lub t.
     -- show_menu
 done
 
-;; =============================================
-;; MAIN
-;; =============================================
+\\ =============================================
+\\ MAIN
+\\ =============================================
 
 ::hr 60
 ::bold System Update Script -- HackerOS
